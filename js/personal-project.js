@@ -861,9 +861,18 @@ function loadScene() {
     cargarModeloGato();
 
     // Largo pared
-    function crearPared(largo, alto, rotada, color = 0xeeeeee) {
+    const tamañoTexturaPared = 250;
+    function crearPared(largo, alto, rotada, color = 0xeeeeee, mapa = null) {
       const rugosidadPared = 0.9;
-      const materialPared = new THREE.MeshStandardMaterial({ color: color, roughness: rugosidadPared, metalness: 0 });
+      let mapaPared = null;
+      if (mapa) {
+        // Cada tramo repite la textura según su tamaño para mantener la escala
+        mapaPared = mapa.clone();
+        mapaPared.wrapS = mapaPared.wrapT = THREE.RepeatWrapping;
+        mapaPared.repeat.set(largo / tamañoTexturaPared, alto / tamañoTexturaPared);
+        mapaPared.needsUpdate = true;
+      }
+      const materialPared = new THREE.MeshStandardMaterial({ color: color, map: mapaPared, roughness: rugosidadPared, metalness: 0 });
       const grosorPared = 5;
       var pared = new THREE.Mesh(
         new THREE.BoxGeometry(largo, alto, grosorPared),
@@ -879,15 +888,25 @@ function loadScene() {
     }
 
     let casa = new THREE.Object3D();
-    let paredExteriorIz = crearPared(largoCasa, altoExterior, false);
+    let cargadorParedes = new THREE.TextureLoader().setPath('images/');
+    function texturaPared(nombre) {
+      let t = cargadorParedes.load(nombre);
+      t.encoding = THREE.sRGBEncoding;
+      return t;
+    }
+    let texturaParedLadrillo = texturaPared('brick_wall_02.jpg');
+    let texturaParedYeso = texturaPared('plastered_wall_02.jpg');
+    let texturaParedHormigon = texturaPared('painted_plaster_wall.jpg');
+
+    let paredExteriorIz = crearPared(largoCasa, altoExterior, false, 0xffffff, texturaParedLadrillo);
     paredExteriorIz.position.z = - anchoCasa / 2;
     casa.add(paredExteriorIz);
 
-    let paredExteriorDer = crearPared(largoCasa, altoExterior, false);
+    let paredExteriorDer = crearPared(largoCasa, altoExterior, false, 0xffffff, texturaParedLadrillo);
     paredExteriorDer.position.z = anchoCasa / 2;
     casa.add(paredExteriorDer)
 
-    let paredExteriorAb = crearPared(anchoCasa, altoExterior, true, 0x4a6fb5);
+    let paredExteriorAb = crearPared(anchoCasa, altoExterior, true, 0x7f9fd8, texturaParedHormigon);
     paredExteriorAb.position.x = largoCasa / 2;
     casa.add(paredExteriorAb);
 
@@ -898,39 +917,39 @@ function loadScene() {
     let anchoHab = 500;
 
     // Paredes sin puerta: lado de la habitación y del despacho hacia el comedor
-    let paredHabAb = crearPared(anchoHab, altoInterior, true);
+    let paredHabAb = crearPared(anchoHab, altoInterior, true, 0xffffff, texturaParedYeso);
     paredHabAb.position.x = - largoCasa / 2 + largoHab + largoBaño;
     paredHabAb.position.z = - (anchoCasa / 2) + anchoHab / 2;
     casa.add(paredHabAb);
 
-    let paredDespachoAb = crearPared(anchoHab, altoInterior, true);
+    let paredDespachoAb = crearPared(anchoHab, altoInterior, true, 0xffffff, texturaParedYeso);
     paredDespachoAb.position.x = - largoCasa / 2 + largoHab + largoBaño;
     paredDespachoAb.position.z = (anchoCasa / 2) - anchoHab / 2;
     casa.add(paredDespachoAb);
 
-    // Paredes con puerta centrada: [largo, rotada, x, z, color]
+    // Paredes con puerta centrada: [largo, rotada, x, z, color, textura]
     // entrada, baño-pasillo, habitación-pasillo, baño-habitación,
     // cocina-pasillo, despacho-pasillo, cocina-despacho
     let paredesConPuerta = [
-      [anchoCasa, true, - largoCasa / 2, 0, 0xc0504d],
-      [largoBaño, false, - largoCasa / 2 + largoBaño / 2, - anchoCasa / 2 + anchoBaño, 0xeeeeee],
-      [largoHab, false, - largoCasa / 2 + largoBaño + largoHab / 2, - anchoCasa / 2 + anchoHab, 0xeeeeee],
-      [anchoBaño, true, - largoCasa / 2 + largoBaño, - anchoCasa / 2 + anchoBaño / 2, 0xeeeeee],
-      [largoBaño, false, - largoCasa / 2 + largoBaño / 2, anchoCasa / 2 - anchoBaño, 0xeeeeee],
-      [largoHab, false, - largoCasa / 2 + largoBaño + largoHab / 2, anchoCasa / 2 - anchoHab, 0xeeeeee],
-      [anchoBaño, true, - largoCasa / 2 + largoBaño, anchoCasa / 2 - anchoBaño / 2, 0xeeeeee]
+      [anchoCasa, true, - largoCasa / 2, 0, 0xd98080, texturaParedHormigon],
+      [largoBaño, false, - largoCasa / 2 + largoBaño / 2, - anchoCasa / 2 + anchoBaño, 0xffffff, texturaParedYeso],
+      [largoHab, false, - largoCasa / 2 + largoBaño + largoHab / 2, - anchoCasa / 2 + anchoHab, 0xffffff, texturaParedYeso],
+      [anchoBaño, true, - largoCasa / 2 + largoBaño, - anchoCasa / 2 + anchoBaño / 2, 0xffffff, texturaParedHormigon],
+      [largoBaño, false, - largoCasa / 2 + largoBaño / 2, anchoCasa / 2 - anchoBaño, 0xffffff, texturaParedHormigon],
+      [largoHab, false, - largoCasa / 2 + largoBaño + largoHab / 2, anchoCasa / 2 - anchoHab, 0xffffff, texturaParedYeso],
+      [anchoBaño, true, - largoCasa / 2 + largoBaño, anchoCasa / 2 - anchoBaño / 2, 0xffffff, texturaParedYeso]
     ];
     for (let i = 0; i < paredesConPuerta.length; i++) {
       let p = paredesConPuerta[i];
       let largoTramo = (p[0] - anchoPuerta) / 2;
       for (let lado = -1; lado <= 1; lado += 2) {
-        let tramo = crearPared(largoTramo, altoInterior, p[1], p[4]);
+        let tramo = crearPared(largoTramo, altoInterior, p[1], p[4], p[5]);
         let desplazamiento = lado * (anchoPuerta + largoTramo) / 2;
         tramo.position.x = p[2] + (p[1] ? 0 : desplazamiento);
         tramo.position.z = p[3] + (p[1] ? desplazamiento : 0);
         casa.add(tramo);
       }
-      let dintel = crearPared(anchoPuerta, altoInterior - altoPuerta, p[1], p[4]);
+      let dintel = crearPared(anchoPuerta, altoInterior - altoPuerta, p[1], p[4], p[5]);
       dintel.position.set(p[2], altoPuerta + (altoInterior - altoPuerta) / 2, p[3]);
       casa.add(dintel);
     }
@@ -1453,6 +1472,27 @@ function loadScene() {
     suelo.receiveShadow = true;
     scene.add(suelo);
     superficiesCaminables.push(suelo);
+
+    // Suelos por zona, ligeramente elevados sobre el suelo general de madera
+    function crearSueloZona(nombre, xMin, xMax, zMin, zMax, repX, repZ, color) {
+      let t = cargadorTexturas.load(nombre);
+      t.encoding = THREE.sRGBEncoding;
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(repX, repZ);
+      let zona = new THREE.Mesh(
+        new THREE.PlaneGeometry(xMax - xMin, zMax - zMin),
+        new THREE.MeshStandardMaterial({ map: t, color: color, roughness: 0.7, metalness: 0 })
+      );
+      zona.rotation.x = -Math.PI / 2;
+      zona.position.set((xMin + xMax) / 2, 0.5, (zMin + zMax) / 2);
+      zona.receiveShadow = true;
+      scene.add(zona);
+      superficiesCaminables.push(zona);
+      zona.updateMatrixWorld(true);
+    }
+    crearSueloZona('blue_floor_tiles_01.jpg', xBaño, xBaño + largoBaño, zBaño, zBaño + anchoBaño, 2, 3, 0xffffff);
+    crearSueloZona('terracotta_floor_tiles.jpg', xCocina, xCocina + largoBaño, zCocina - anchoBaño, zCocina, 2, 3, 0xffffff);
+    crearSueloZona('concrete_floor_02.jpg', xBaño, xComedor, - anchoPasillo / 2, anchoPasillo / 2, 3, 1, 0xffffff);
 
     suelo.updateMatrixWorld(true);
 

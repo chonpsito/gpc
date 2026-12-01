@@ -336,7 +336,7 @@ function loadScene() {
     let palma_geometria = new THREE.CylinderGeometry(palma_r, palma_r, palma_altura, default_faces);
     let palma = malla(palma_geometria, matPalma);
     palma.rotation.x = 1/2*Math.PI;
-    palma.position.y = nervio_y;
+    palma.position.y = 0;
     mano.add(palma);
 
     let pinza1_geometria = new THREE.BoxGeometry(pinza1_x, pinza1_y, pinza1_z);
@@ -364,7 +364,7 @@ function loadScene() {
     let pinza = new THREE.Object3D();
     pinza.add(pinza1);
     pinza.add(pinza2);
-    pinza.position.y = nervio_y - pinza1_y / 2;
+    pinza.position.y = -pinza1_y / 2;
     pinza.position.x = pinza1_x / 2;
 
     pinzaIz = pinza.clone();
@@ -376,6 +376,8 @@ function loadScene() {
     pinzaDe.rotation.x += Math.PI;
     pinzaDe.position.y += pinza1_y;
     mano.add(pinzaDe);
+    // La mano pivota en el centro de la palma, sobre el eje del cilindro (z local)
+    mano.position.y = nervio_y;
     antebrazo.add(mano);
     antebrazo.position.y = esparrago_y
     brazo.add(antebrazo);
@@ -444,7 +446,7 @@ function update()
   brazo.rotation.z = armRotation * degreesToRadians;
   antebrazo.rotation.y = forearmRotationY * degreesToRadians;
   antebrazo.rotation.z = forearmRotationZ * degreesToRadians;
-  mano.rotation.y = gripperRotation * degreesToRadians;
+  mano.rotation.z = gripperRotation * degreesToRadians;
 
   pinzaIz.position.z = -(pinza1_z / 2 + separation);
   pinzaDe.position.z = pinza1_z / 2 + separation;
